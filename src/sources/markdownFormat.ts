@@ -55,7 +55,7 @@ export function htmlToMarkdown(html: string, baseUrl: string): string {
       if (!rows.length) return "";
       const width = Math.max(...rows.map((row) => row.length));
       const line = (row: string[]) => `| ${Array.from({ length: width }, (_, i) => row[i] ?? "").join(" | ")} |`;
-      return `\n\n${line(rows[0]!)}\n${line(Array(width).fill("---"))}\n${rows.slice(1).map(line).join("\n")}\n\n`;
+      return `\n\n${line(rows[0]!)}\n${line(Array.from({ length: width }, () => "---"))}\n${rows.slice(1).map(line).join("\n")}\n\n`;
     }
     if (tag === "a") {
       const url = safeUrl(el.getAttribute("href") ?? "");

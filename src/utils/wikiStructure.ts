@@ -1,12 +1,13 @@
 export function wikiLink(path: string, title?: string): string {
   const target = path.replace(/\.md$/iu, "");
-  if (/[\[\]#|^\r\n]/u.test(target)) throw new Error("笔记路径包含不支持的链接字符");
-  return `[[${target}${title ? `|${title.replace(/[\[\]|\r\n]/gu, " ")}` : ""}]]`;
+  if (/[[\]#|^\r\n]/u.test(target)) throw new Error("笔记路径包含不支持的链接字符");
+  return `[[${target}${title ? `|${title.replace(/[[\]|\r\n]/gu, " ")}` : ""}]]`;
 }
 
 export function topicPath(root: string, name: string): string {
   const title = name.trim();
-  if (!title || title.length > 80 || /[<>:"/\\|?*#^[\]\u0000-\u001f]/u.test(title)
+  if (!title || title.length > 80 || /[<>:"/\\|?*#^[\]]/u.test(title)
+    || Array.from(title).some((char) => char.charCodeAt(0) <= 0x1f)
     || /[. ]$/u.test(title) || /^(con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\.|$)/iu.test(title)) {
     throw new Error("主题名需为 1–80 字，不能包含路径或链接特殊字符");
   }

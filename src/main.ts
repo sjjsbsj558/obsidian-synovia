@@ -111,7 +111,7 @@ export default class SynoviaPlugin extends Plugin {
   private readonly zhihu = new ZhihuSearchApiClient(requestUrl);
   private activeTask?: AbortController;
   private status?: HTMLElement;
-  private autoTimer?: ReturnType<typeof setTimeout>;
+  private autoTimer?: number;
   private autoDirty = false;
   private autoPaused = false;
   readonly localReadErrors = new Map<string, string>();
@@ -171,7 +171,7 @@ export default class SynoviaPlugin extends Plugin {
   override onunload(): void { this.cancel(); this.index.dispose(); }
   cancel(): void {
     this.autoPaused = true;
-    if (this.autoTimer) clearTimeout(this.autoTimer);
+    if (this.autoTimer !== undefined) window.clearTimeout(this.autoTimer);
     this.activeTask?.abort();
   }
   isBusy(): boolean { return Boolean(this.activeTask); }
@@ -263,9 +263,11 @@ export default class SynoviaPlugin extends Plugin {
           && model.fits(OPINION_SYSTEM, { question: value, sources: [...sources, candidate.excerpt] })) sources.push(candidate.excerpt);
       }
       if (this.settings.allowRemote) {
-        if (remoteError) {
-          if (!sources.length) throw new Error(`知乎自动补充失败：${remoteError instanceof Error ? remoteError.message : String(remoteError)}`);
-          progress(`知乎联动失败，继续使用本地资料：${remoteError instanceof Error ? remoteError.message : String(remoteError)}`);
+        if (remoteError !== undefined) {
+          const remoteDetail = remoteError instanceof Error ? remoteError.message
+            : typeof remoteError === "string" ? remoteError : "未知错误";
+          if (!sources.length) throw new Error(`知乎自动补充失败：${remoteDetail}`);
+          progress(`知乎联动失败，继续使用本地资料：${remoteDetail}`);
         } else {
           progress(remoteOpinionSources.length
             ? `已联动 ${sources.filter((source) => source.url).length}/${remoteOpinionSources.length} 条知乎来源与本地资料，交给 Agent 综合`
@@ -317,7 +319,7 @@ export default class SynoviaPlugin extends Plugin {
     this.settings = settings;
     this.index.invalidate();
     this.autoPaused = false;
-    if (this.autoTimer) clearTimeout(this.autoTimer);
+    if (this.autoTimer !== undefined) window.clearTimeout(this.autoTimer);
     this.queueOptimization();
     this.refreshViews();
   }
@@ -475,7 +477,7 @@ export default class SynoviaPlugin extends Plugin {
       if (!file || !job.snapshot || !this.app.vault.getFileByPath(job.snapshot)) continue;
       const text = await this.app.vault.read(file);
       let meta: { status?: string } | undefined;
-      try { meta = parseYaml(/^---\r?\n([\s\S]*?)\r?\n---/u.exec(text)?.[1] ?? ""); }
+      try { meta = parseYaml(/^---\r?\n([\s\S]*?)\r?\n---/u.exec(text)?.[1] ?? "") as { status?: string } | undefined; }
       catch { continue; }
       if (meta?.status === "ignored") continue;
       if (units.some((unit) => unit.sourceId === (job.source.localPath ?? (job.source.url || job.source.id))
@@ -937,7 +939,7 @@ export default class SynoviaPlugin extends Plugin {
     if (!path.startsWith(`${this.settings.wikiRoot}/Knowledge/`)) throw new Error("请选择知识点");
     const file = this.app.vault.getFileByPath(path);
     if (!file) throw new Error("笔记不存在");
-    await this.app.fileManager.processFrontMatter(file, (meta) => { meta.status = state; });
+    await this.app.fileManager.processFrontMatter(file, (meta: Record<string, unknown>) => { meta.status = state; });
     if (this.graph) { this.graph.state = "pending"; this.graph.error = "知识点审核状态已改变，请重新整理"; }
     this.queueOptimization();
   }
@@ -986,7 +988,7 @@ export default class SynoviaPlugin extends Plugin {
       for (const link of [...(cache?.links ?? []), ...(cache?.embeds ?? [])].filter((link) => link.link === issue.link)) {
         const startOffset = link.position.start.offset, endOffset = link.position.end.offset;
         if (before.slice(startOffset, endOffset) !== link.original) throw new Error("链接位置已变化，请重新扫描");
-        const alias = link.displayText?.replace(/[\[\]|]/gu, "") ?? "";
+        const alias = link.displayText?.replace(/[[\]|]/gu, "") ?? "";
         const anchor = link.link.includes("#") ? link.link.slice(link.link.indexOf("#")) : "";
         edits.push({ startOffset, endOffset, replacement: `${link.original.startsWith("!") ? "!" : ""}[[${target.replace(/\.md$/iu, "")}${anchor}${alias ? `|${alias}` : ""}]]` });
       }

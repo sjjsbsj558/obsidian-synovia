@@ -17,15 +17,18 @@ export function comparisonNote(
   return managedSection(before ?? initial, "comparison", [
     "> [!info] 对比记录", `> ${message.replace(/\r?\n/gu, "\n> ")}`, "",
     `来源：${wikiLink(resource)} · 证据：${wikiLink(snapshot)}`, "",
-    ...claims.flatMap((claim, index) => [
-      `## ${index + 1}. ${claim.statement.replace(/[\r\n]/gu, " ").slice(0, 100)}`, "",
-      paths[index] ? wikiLink(paths[index]!) : claim.statement, "",
-      ...comparisons.filter((item) => item.claim === index).flatMap((item) => [
-        `### ${relationLabels[item.relation]}`, "",
-        wikiLink(item.path), "", item.reason, "", "> [!quote] 已有笔记证据",
-        ...item.quote.split(/\r?\n/u).map((line) => `> ${line}`), ""
-      ]),
-      ...(comparisons.some((item) => item.claim === index) ? [] : ["尚未找到可判断关系的已有证据；不等于已经证实为新知识。", ""])
-    ])
+    ...claims.flatMap((claim, index) => {
+      const targetPath = paths[index];
+      return [
+        `## ${index + 1}. ${claim.statement.replace(/[\r\n]/gu, " ").slice(0, 100)}`, "",
+        targetPath ? wikiLink(targetPath) : claim.statement, "",
+        ...comparisons.filter((item) => item.claim === index).flatMap((item) => [
+          `### ${relationLabels[item.relation]}`, "",
+          wikiLink(item.path), "", item.reason, "", "> [!quote] 已有笔记证据",
+          ...item.quote.split(/\r?\n/u).map((line) => `> ${line}`), ""
+        ]),
+        ...(comparisons.some((item) => item.claim === index) ? [] : ["尚未找到可判断关系的已有证据；不等于已经证实为新知识。", ""])
+      ];
+    })
   ].join("\n"));
 }

@@ -12,7 +12,7 @@ export function tokenize(text: string): string[] {
 
 const SearchOptionsSchema = z.object({
   topK: z.number().int().min(1).max(64),
-  minScore: z.number().finite().nonnegative()
+  minScore: z.number().nonnegative()
 });
 
 export class LocalWikiIndex {

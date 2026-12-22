@@ -11,7 +11,6 @@ export class SynoviaSettingsTab extends PluginSettingTab {
   override display(): void {
     this.containerEl.empty();
     const draft = { ...this.plugin.settings };
-    new Setting(this.containerEl).setName("Synovia").setHeading();
     new Setting(this.containerEl).setName("Wiki 目录")
       .addText((text) => text.setValue(draft.wikiRoot).onChange((value) => { draft.wikiRoot = value; }));
     new Setting(this.containerEl).setName("候选笔记数量")

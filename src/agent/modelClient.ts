@@ -8,7 +8,7 @@ const ContentSchema = z.union([
   z.string(),
   z.array(z.union([
     z.string(),
-    z.object({ text: z.string().optional() }).passthrough()
+    z.object({ text: z.string().optional() }).loose()
   ]))
 ]);
 
@@ -71,8 +71,8 @@ export function jsonCandidates(text: string): unknown[] {
       }
     }
   }
-  return [...new Set(candidates)].flatMap((candidate) => {
-    try { return [JSON.parse(candidate)]; } catch { return []; }
+  return [...new Set(candidates)].flatMap<unknown>((candidate) => {
+    try { return [JSON.parse(candidate) as unknown]; } catch { return []; }
   });
 }
 

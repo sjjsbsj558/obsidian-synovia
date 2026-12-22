@@ -160,7 +160,7 @@ export async function searchZhihuMcp(
     } catch { throw zhihuError("NETWORK_ERROR", ""); }
     return await withDeadline((async () => {
       await ready;
-      await rpc("initialize", { protocolVersion: "2024-11-05", clientInfo: { name: "synovia", version: "0.2.0" }, capabilities: {} });
+      await rpc("initialize", { protocolVersion: "2024-11-05", clientInfo: { name: "synovia", version: "0.2.2" }, capabilities: {} });
       await send({ jsonrpc: "2.0", method: "notifications/initialized" });
       const tools = z.object({ tools: z.array(z.object({ name: z.string() })) }).parse(await rpc("tools/list"));
       if (!tools.tools.some((tool) => tool.name === "zhihu_search")) throw new Error("MCP 未提供知乎搜索工具");
