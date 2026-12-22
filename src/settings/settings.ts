@@ -4,7 +4,7 @@ import { VaultPathSchema } from "../types";
 export const SettingsSchema = z.object({
   wikiRoot: VaultPathSchema.default("Wiki"),
   topK: z.number().int().min(1).max(20).default(5),
-  minScore: z.number().finite().min(0).max(1000).default(1),
+  minScore: z.number().min(0).max(1000).default(1),
   modelBaseUrl: z.union([z.url({ protocol: /^https$/u }), z.literal("")]).default(""),
   modelName: z.string().trim().max(200).default(""),
   modelSecretName: z.string().trim().max(200).default(""),

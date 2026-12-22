@@ -1,7 +1,8 @@
 import { getMarkdownBlocks } from "./astPatcher";
 
 export function noteStem(title: string): string {
-  const clean = title.replace(/[<>:"/\\|?*#^[\]\u0000-\u001f]/gu, " ").replace(/\s+/gu, " ").trim()
+  const sanitized = Array.from(title, (char) => (char.charCodeAt(0) <= 0x1f ? " " : char)).join("");
+  const clean = sanitized.replace(/[<>:"/\\|?*#^[\]]/gu, " ").replace(/\s+/gu, " ").trim()
     .slice(0, 64).replace(/[. ]+$/u, "");
   return !clean || /^(con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\.|$)/iu.test(clean) ? "Knowledge" : clean;
 }

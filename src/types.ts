@@ -1,7 +1,8 @@
 import { z } from "zod";
 
 export const VaultPathSchema = z.string().trim().min(1).max(1024).refine(
-  (path) => !/[\\:*?"<>|\u0000-\u001f]/u.test(path)
+  (path) => !/[\\:*?"<>|]/u.test(path)
+    && !Array.from(path).some((char) => char.charCodeAt(0) <= 0x1f)
     && path.split("/").every((part) => part.length > 0 && !part.startsWith(".") && part === part.trim()),
   "Use a vault-relative path without hidden folders, backslashes or traversal."
 );

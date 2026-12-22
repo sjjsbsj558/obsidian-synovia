@@ -48,7 +48,7 @@ export class VaultIndex {
     for (const [number, file] of files.entries()) {
       index.upsert({ path: file.path, title: file.basename, content: await this.vault.cachedRead(file) });
       if (this.closed || generation !== this.generation) throw new Error("索引期间笔记发生变化，请重试");
-      if (number % 25 === 24) await new Promise((resolve) => setTimeout(resolve, 0));
+      if (number % 25 === 24) await new Promise((resolve) => window.setTimeout(resolve, 0));
     }
     this.index = index;
     return index;

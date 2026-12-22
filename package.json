@@ -1,6 +1,6 @@
 {
   "name": "synovia-obsidian",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "private": true,
   "description": "Local-first knowledge evolution workbench for Obsidian.",
   "type": "module",
@@ -11,9 +11,10 @@
   "scripts": {
     "dev": "node esbuild.config.mjs --watch",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/*.test.ts",
+    "lint": "eslint .",
+    "test": "tsx --import ./tests/setup.ts --test tests/*.test.ts",
     "build": "npm run typecheck && node esbuild.config.mjs",
-    "check": "npm run test && npm run build",
+    "check": "npm run lint && npm run test && npm run build",
     "package": "npm run check && node scripts/package.mjs"
   },
   "dependencies": {
@@ -25,13 +26,15 @@
     "remark-frontmatter": "5.0.0",
     "remark-gfm": "^4.0.1",
     "remark-math": "^6.0.0",
-    "zod": "4.5.4"
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@codemirror/state": "6.5.0",
     "@codemirror/view": "6.38.6",
     "@types/node": "^22.0.0",
     "esbuild": "0.28.2",
+    "eslint": "^9.39.5",
+    "eslint-plugin-obsidianmd": "^0.6.0",
     "obsidian": "1.13.1",
     "tsx": "4.23.13",
     "typescript": "5.9.3"

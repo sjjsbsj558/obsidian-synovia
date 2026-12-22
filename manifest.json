@@ -1,9 +1,10 @@
 {
   "id": "synovia",
   "name": "Synovia",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "minAppVersion": "1.11.4",
   "description": "Ask questions over your local notes and form evidence-backed opinions.",
   "author": "Synovia",
+  "authorUrl": "https://github.com/sjjsbsj558",
   "isDesktopOnly": true
 }

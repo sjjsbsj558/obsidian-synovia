@@ -29,19 +29,19 @@ export async function withDeadline<T>(
     void work.catch(() => {});
     signal.throwIfAborted();
   }
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  let timer: number | undefined;
   let abort: (() => void) | undefined;
   try {
     return await Promise.race([
       work,
       new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(new Error("请求超时，请稍后重试")), milliseconds);
+        timer = window.setTimeout(() => reject(new Error("请求超时，请稍后重试")), milliseconds);
         abort = () => reject(new Error("任务已取消"));
         signal?.addEventListener("abort", abort, { once: true });
       })
     ]);
   } finally {
-    if (timer) clearTimeout(timer);
+    if (timer !== undefined) window.clearTimeout(timer);
     if (abort) signal?.removeEventListener("abort", abort);
   }
 }

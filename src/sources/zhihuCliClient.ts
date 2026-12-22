@@ -56,7 +56,7 @@ export const ZhidaInputSchema = z.object({
 
 const HotItemSchema = z.object({
   Title: z.string().trim().min(1),
-  Url: z.string().url(),
+  Url: z.url(),
   Summary: z.string().optional()
 });
 
@@ -92,7 +92,9 @@ export function buildCliInvocation(
   if (/\.(?:cmd|bat)$/iu.test(executable)) {
     throw new Error("知乎 CLI 不支持 .cmd/.bat 包装脚本，请填写官方可执行文件的绝对路径");
   }
-  if (!executable || /["\u0000-\u001f]/u.test(executable)) throw new Error("知乎 CLI 命令必须为可执行文件路径，不可包含参数");
+  if (!executable || executable.includes('"') || Array.from(executable).some((char) => char.charCodeAt(0) <= 0x1f)) {
+    throw new Error("知乎 CLI 命令必须为可执行文件路径，不可包含参数");
+  }
   return { file: executable, args: [...args] };
 }
 
@@ -207,7 +209,7 @@ export class ZhihuCliClient {
     }).parse(await this.run(["question", "answers", "--question-url", question.href, "--limit", "10"], secret, timeout, signal));
     if (response.Code !== 0 || !response.Data) throw zhihuError(response.Code, "读取回答摘要失败");
     return response.Data.Items.flatMap((value) => {
-      const item = z.object({ Url: z.string().url(), Summary: z.string().trim().min(1) }).safeParse(value).data;
+      const item = z.object({ Url: z.url(), Summary: z.string().trim().min(1) }).safeParse(value).data;
       if (!item) return [];
       const source = SourceDocumentSchema.safeParse({
         id: `zhihu:answer:${item.Url}`, sourceType: "zhihu_search_hit", contentType: "回答摘要",
